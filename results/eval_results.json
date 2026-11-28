@@ -1,0 +1,857 @@
+{
+  "scoreboard_test": {
+    "n_events": 2167,
+    "n_positives": 150,
+    "equal_recall_threshold": 0.046226021028592246,
+    "metrics_with_95ci": {
+      "baseline_recall": {
+        "point": 0.766667,
+        "ci_low": 0.699387,
+        "ci_high": 0.832197
+      },
+      "baseline_missed": {
+        "point": 35.0,
+        "ci_low": 24.0,
+        "ci_high": 47.0
+      },
+      "baseline_unnecessary_manoeuvres": {
+        "point": 63.0,
+        "ci_low": 48.0,
+        "ci_high": 78.0
+      },
+      "baseline_workload_flagged": {
+        "point": 178.0,
+        "ci_low": 152.975,
+        "ci_high": 203.0
+      },
+      "baseline_f2": {
+        "point": 0.739075,
+        "ci_low": 0.681536,
+        "ci_high": 0.794411
+      },
+      "baseline_pr_auc": {
+        "point": 0.665077,
+        "ci_low": 0.579005,
+        "ci_high": 0.740326
+      },
+      "baseline_roc_auc": {
+        "point": 0.944455,
+        "ci_low": 0.921168,
+        "ci_high": 0.964356
+      },
+      "baseline_brier": {
+        "point": 0.057083,
+        "ci_low": 0.048545,
+        "ci_high": 0.066444
+      },
+      "baseline_ece": {
+        "point": 0.055196,
+        "ci_low": 0.045499,
+        "ci_high": 0.065712
+      },
+      "baseline_mse_all": {
+        "point": 92.884728,
+        "ci_low": 85.468474,
+        "ci_high": 99.998678
+      },
+      "baseline_mse_dangerous": {
+        "point": 26.642984,
+        "ci_low": 10.746612,
+        "ci_high": 46.406666
+      },
+      "aegis_eq_recall": {
+        "point": 0.766667,
+        "ci_low": 0.692701,
+        "ci_high": 0.831107
+      },
+      "aegis_eq_missed": {
+        "point": 35.0,
+        "ci_low": 24.0,
+        "ci_high": 47.0
+      },
+      "aegis_eq_unnecessary_manoeuvres": {
+        "point": 59.0,
+        "ci_low": 45.0,
+        "ci_high": 74.025
+      },
+      "aegis_eq_workload_flagged": {
+        "point": 174.0,
+        "ci_low": 149.0,
+        "ci_high": 200.0
+      },
+      "aegis_eq_f2": {
+        "point": 0.742894,
+        "ci_low": 0.684114,
+        "ci_high": 0.794721
+      },
+      "aegis_pr_auc": {
+        "point": 0.695346,
+        "ci_low": 0.620588,
+        "ci_high": 0.762693
+      },
+      "aegis_roc_auc": {
+        "point": 0.955379,
+        "ci_low": 0.939005,
+        "ci_high": 0.969739
+      },
+      "aegis_brier": {
+        "point": 0.051243,
+        "ci_low": 0.043437,
+        "ci_high": 0.060196
+      },
+      "aegis_ece": {
+        "point": 0.051683,
+        "ci_low": 0.042656,
+        "ci_high": 0.06138
+      },
+      "aegis_mse_all": {
+        "point": 35.802829,
+        "ci_low": 32.968432,
+        "ci_high": 38.996303
+      },
+      "aegis_mse_dangerous": {
+        "point": 100.436659,
+        "ci_low": 85.684161,
+        "ci_high": 116.274613
+      },
+      "unnecessary_reduction_pct": {
+        "point": 6.349206,
+        "ci_low": -14.495018,
+        "ci_high": 23.085937
+      }
+    },
+    "conformal_coverage": {
+      "coverage_all": 0.915089986155976,
+      "mean_width_all": 10.345337372620577,
+      "median_width_all": 3.7920966073544697,
+      "coverage_dangerous": 0.86,
+      "mean_width_dangerous": 26.23273554423266,
+      "n_dangerous": 150
+    },
+    "cost_curve_aegis": [
+      {
+        "cost_ratio": 0.002,
+        "manoeuvres": 837,
+        "unnecessary_manoeuvres": 692,
+        "missed_dangerous": 5,
+        "recall": 0.9666666666666667,
+        "expected_cost_norm": 0.0030798338717120443,
+        "net_benefit": 0.06627283177337602
+      },
+      {
+        "cost_ratio": 0.002494056257563718,
+        "manoeuvres": 657,
+        "unnecessary_manoeuvres": 515,
+        "missed_dangerous": 8,
+        "recall": 0.9466666666666667,
+        "expected_cost_norm": 0.004447897997793892,
+        "net_benefit": 0.06493417146040795
+      },
+      {
+        "cost_ratio": 0.003110158307946372,
+        "manoeuvres": 531,
+        "unnecessary_manoeuvres": 392,
+        "missed_dangerous": 11,
+        "recall": 0.9266666666666666,
+        "expected_cost_norm": 0.005838252912560925,
+        "net_benefit": 0.06357960972036816
+      },
+      {
+        "cost_ratio": 0.003878454894973716,
+        "manoeuvres": 426,
+        "unnecessary_manoeuvres": 290,
+        "missed_dangerous": 14,
+        "recall": 0.9066666666666666,
+        "expected_cost_norm": 0.007222991133022059,
+        "net_benefit": 0.062238518133831314
+      },
+      {
+        "cost_ratio": 0.004836542350243914,
+        "manoeuvres": 359,
+        "unnecessary_manoeuvres": 223,
+        "missed_dangerous": 14,
+        "recall": 0.9066666666666666,
+        "expected_cost_norm": 0.007261799124936578,
+        "net_benefit": 0.062259441281063116
+      },
+      {
+        "cost_ratio": 0.006031304356798887,
+        "manoeuvres": 301,
+        "unnecessary_manoeuvres": 168,
+        "missed_dangerous": 17,
+        "recall": 0.8866666666666667,
+        "expected_cost_norm": 0.008682705404428457,
+        "net_benefit": 0.06090474965908141
+      },
+      {
+        "cost_ratio": 0.007521206186172788,
+        "manoeuvres": 269,
+        "unnecessary_manoeuvres": 139,
+        "missed_dangerous": 20,
+        "recall": 0.8666666666666667,
+        "expected_cost_norm": 0.010162992369211112,
+        "net_benefit": 0.05950467453857593
+      },
+      {
+        "cost_ratio": 0.009379155676525603,
+        "manoeuvres": 249,
+        "unnecessary_manoeuvres": 119,
+        "missed_dangerous": 20,
+        "recall": 0.8666666666666667,
+        "expected_cost_norm": 0.010307064957754904,
+        "net_benefit": 0.05947084130257722
+      },
+      {
+        "cost_ratio": 0.01169607095285147,
+        "manoeuvres": 237,
+        "unnecessary_manoeuvres": 108,
+        "missed_dangerous": 21,
+        "recall": 0.86,
+        "expected_cost_norm": 0.0109699902241928,
+        "net_benefit": 0.05893949021684967
+      },
+      {
+        "cost_ratio": 0.01458532947443422,
+        "manoeuvres": 228,
+        "unnecessary_manoeuvres": 102,
+        "missed_dangerous": 24,
+        "recall": 0.84,
+        "expected_cost_norm": 0.012609808546456392,
+        "net_benefit": 0.05744821254273807
+      },
+      {
+        "cost_ratio": 0.018188316122170606,
+        "manoeuvres": 216,
+        "unnecessary_manoeuvres": 93,
+        "missed_dangerous": 27,
+        "recall": 0.82,
+        "expected_cost_norm": 0.01427257788758138,
+        "net_benefit": 0.055965459564440524
+      },
+      {
+        "cost_ratio": 0.02268134181952334,
+        "manoeuvres": 205,
+        "unnecessary_manoeuvres": 83,
+        "missed_dangerous": 28,
+        "recall": 0.8133333333333334,
+        "expected_cost_norm": 0.015066762839410375,
+        "net_benefit": 0.05541013331613965
+      },
+      {
+        "cost_ratio": 0.02828427124746191,
+        "manoeuvres": 196,
+        "unnecessary_manoeuvres": 76,
+        "missed_dangerous": 30,
+        "recall": 0.8,
+        "expected_cost_norm": 0.01640226911144556,
+        "net_benefit": 0.05435524949040584
+      },
+      {
+        "cost_ratio": 0.03527128184768097,
+        "manoeuvres": 189,
+        "unnecessary_manoeuvres": 70,
+        "missed_dangerous": 31,
+        "recall": 0.7933333333333333,
+        "expected_cost_norm": 0.017381759238214906,
+        "net_benefit": 0.053733614194266935
+      },
+      {
+        "cost_ratio": 0.043984280602251166,
+        "manoeuvres": 178,
+        "unnecessary_manoeuvres": 61,
+        "missed_dangerous": 33,
+        "recall": 0.78,
+        "expected_cost_norm": 0.018841348383572085,
+        "net_benefit": 0.052696593346504596
+      },
+      {
+        "cost_ratio": 0.05484963513524148,
+        "manoeuvres": 166,
+        "unnecessary_manoeuvres": 57,
+        "missed_dangerous": 41,
+        "recall": 0.7266666666666667,
+        "expected_cost_norm": 0.023121845607960354,
+        "net_benefit": 0.04877348206936062
+      },
+      {
+        "cost_ratio": 0.06839903786706791,
+        "manoeuvres": 145,
+        "unnecessary_manoeuvres": 45,
+        "missed_dangerous": 50,
+        "recall": 0.6666666666666666,
+        "expected_cost_norm": 0.02765014328136818,
+        "net_benefit": 0.044622084336406485
+      },
+      {
+        "cost_ratio": 0.08529552420184923,
+        "manoeuvres": 122,
+        "unnecessary_manoeuvres": 32,
+        "missed_dangerous": 60,
+        "recall": 0.6,
+        "expected_cost_norm": 0.03249010334685077,
+        "net_benefit": 0.04015506385561385
+      },
+      {
+        "cost_ratio": 0.1063659179388998,
+        "manoeuvres": 108,
+        "unnecessary_manoeuvres": 28,
+        "missed_dangerous": 70,
+        "recall": 0.5333333333333333,
+        "expected_cost_norm": 0.037603839011260354,
+        "net_benefit": 0.03537944848450762
+      },
+      {
+        "cost_ratio": 0.13264129161351101,
+        "manoeuvres": 88,
+        "unnecessary_manoeuvres": 26,
+        "missed_dangerous": 88,
+        "recall": 0.41333333333333333,
+        "expected_cost_norm": 0.04599558544623395,
+        "net_benefit": 0.02677615882650326
+      },
+      {
+        "cost_ratio": 0.16540742168000558,
+        "manoeuvres": 75,
+        "unnecessary_manoeuvres": 22,
+        "missed_dangerous": 97,
+        "recall": 0.35333333333333333,
+        "expected_cost_norm": 0.05048710504199373,
+        "net_benefit": 0.022445700364669516
+      },
+      {
+        "cost_ratio": 0.20626770754424922,
+        "manoeuvres": 61,
+        "unnecessary_manoeuvres": 17,
+        "missed_dangerous": 106,
+        "recall": 0.29333333333333333,
+        "expected_cost_norm": 0.054721887475864886,
+        "net_benefit": 0.01826589725966664
+      },
+      {
+        "cost_ratio": 0.2572216333670291,
+        "manoeuvres": 43,
+        "unnecessary_manoeuvres": 7,
+        "missed_dangerous": 114,
+        "recall": 0.24,
+        "expected_cost_norm": 0.05771136605204534,
+        "net_benefit": 0.015494196447407821
+      },
+      {
+        "cost_ratio": 0.3207626121398996,
+        "manoeuvres": 28,
+        "unnecessary_manoeuvres": 3,
+        "missed_dangerous": 125,
+        "recall": 0.16666666666666666,
+        "expected_cost_norm": 0.061828035597562156,
+        "net_benefit": 0.010882917395444761
+      },
+      {
+        "cost_ratio": 0.4,
+        "manoeuvres": 14,
+        "unnecessary_manoeuvres": 1,
+        "missed_dangerous": 137,
+        "recall": 0.08666666666666667,
+        "expected_cost_norm": 0.06580526072911859,
+        "net_benefit": 0.005691432087371174
+      }
+    ],
+    "cost_curve_baseline": [
+      {
+        "cost_ratio": 0.002,
+        "manoeuvres": 587,
+        "unnecessary_manoeuvres": 446,
+        "missed_dangerous": 9,
+        "recall": 0.94,
+        "expected_cost_norm": 0.004694970004614675,
+        "net_benefit": 0.06465445889471606
+      },
+      {
+        "cost_ratio": 0.002494056257563718,
+        "manoeuvres": 570,
+        "unnecessary_manoeuvres": 429,
+        "missed_dangerous": 9,
+        "recall": 0.94,
+        "expected_cost_norm": 0.0048092349177717205,
+        "net_benefit": 0.06457193109257399
+      },
+      {
+        "cost_ratio": 0.003110158307946372,
+        "manoeuvres": 555,
+        "unnecessary_manoeuvres": 414,
+        "missed_dangerous": 9,
+        "recall": 0.94,
+        "expected_cost_norm": 0.004949763664471729,
+        "net_benefit": 0.06447087093191903
+      },
+      {
+        "cost_ratio": 0.003878454894973716,
+        "manoeuvres": 542,
+        "unnecessary_manoeuvres": 401,
+        "missed_dangerous": 9,
+        "recall": 0.94,
+        "expected_cost_norm": 0.005123268367824529,
+        "net_benefit": 0.06434641628693887
+      },
+      {
+        "cost_ratio": 0.004836542350243914,
+        "manoeuvres": 523,
+        "unnecessary_manoeuvres": 383,
+        "missed_dangerous": 10,
+        "recall": 0.9333333333333333,
+        "expected_cost_norm": 0.005781961997774605,
+        "net_benefit": 0.06374647048796028
+      },
+      {
+        "cost_ratio": 0.006031304356798887,
+        "manoeuvres": 502,
+        "unnecessary_manoeuvres": 362,
+        "missed_dangerous": 10,
+        "recall": 0.9333333333333333,
+        "expected_cost_norm": 0.0060118665376617635,
+        "net_benefit": 0.06359179491359858
+      },
+      {
+        "cost_ratio": 0.007521206186172788,
+        "manoeuvres": 484,
+        "unnecessary_manoeuvres": 345,
+        "missed_dangerous": 11,
+        "recall": 0.9266666666666666,
+        "expected_cost_norm": 0.006756005442596968,
+        "net_benefit": 0.06293748030515761
+      },
+      {
+        "cost_ratio": 0.009379155676525603,
+        "manoeuvres": 472,
+        "unnecessary_manoeuvres": 334,
+        "missed_dangerous": 12,
+        "recall": 0.92,
+        "expected_cost_norm": 0.007580508296871289,
+        "net_benefit": 0.06222321288501214
+      },
+      {
+        "cost_ratio": 0.01169607095285147,
+        "manoeuvres": 456,
+        "unnecessary_manoeuvres": 318,
+        "missed_dangerous": 12,
+        "recall": 0.92,
+        "expected_cost_norm": 0.007998804039917061,
+        "net_benefit": 0.061945838868261334
+      },
+      {
+        "cost_ratio": 0.01458532947443422,
+        "manoeuvres": 440,
+        "unnecessary_manoeuvres": 302,
+        "missed_dangerous": 12,
+        "recall": 0.92,
+        "expected_cost_norm": 0.008499097816682536,
+        "net_benefit": 0.061619766765267994
+      },
+      {
+        "cost_ratio": 0.018188316122170606,
+        "manoeuvres": 415,
+        "unnecessary_manoeuvres": 279,
+        "missed_dangerous": 14,
+        "recall": 0.9066666666666666,
+        "expected_cost_norm": 0.009943770738671342,
+        "net_benefit": 0.06037445898866075
+      },
+      {
+        "cost_ratio": 0.02268134181952334,
+        "manoeuvres": 387,
+        "unnecessary_manoeuvres": 251,
+        "missed_dangerous": 14,
+        "recall": 0.9066666666666666,
+        "expected_cost_norm": 0.01051115795300209,
+        "net_benefit": 0.0600714634240593
+      },
+      {
+        "cost_ratio": 0.02828427124746191,
+        "manoeuvres": 340,
+        "unnecessary_manoeuvres": 205,
+        "missed_dangerous": 15,
+        "recall": 0.9,
+        "expected_cost_norm": 0.011359784136657614,
+        "net_benefit": 0.05954450888549802
+      },
+      {
+        "cost_ratio": 0.03527128184768097,
+        "manoeuvres": 296,
+        "unnecessary_manoeuvres": 163,
+        "missed_dangerous": 17,
+        "recall": 0.8866666666666667,
+        "expected_cost_norm": 0.012662805457735841,
+        "net_benefit": 0.05862509683771614
+      },
+      {
+        "cost_ratio": 0.043984280602251166,
+        "manoeuvres": 263,
+        "unnecessary_manoeuvres": 134,
+        "missed_dangerous": 21,
+        "recall": 0.86,
+        "expected_cost_norm": 0.015029010520716223,
+        "net_benefit": 0.056684328888402885
+      },
+      {
+        "cost_ratio": 0.05484963513524148,
+        "manoeuvres": 211,
+        "unnecessary_manoeuvres": 87,
+        "missed_dangerous": 26,
+        "recall": 0.8266666666666667,
+        "expected_cost_norm": 0.017338843107307777,
+        "net_benefit": 0.054892087865465955
+      },
+      {
+        "cost_ratio": 0.06839903786706791,
+        "manoeuvres": 167,
+        "unnecessary_manoeuvres": 58,
+        "missed_dangerous": 41,
+        "recall": 0.7266666666666667,
+        "expected_cost_norm": 0.024191342558283497,
+        "net_benefit": 0.048334833532334365
+      },
+      {
+        "cost_ratio": 0.08529552420184923,
+        "manoeuvres": 115,
+        "unnecessary_manoeuvres": 40,
+        "missed_dangerous": 75,
+        "recall": 0.5,
+        "expected_cost_norm": 0.03913658757877834,
+        "net_benefit": 0.03288879982413199
+      },
+      {
+        "cost_ratio": 0.1063659179388998,
+        "manoeuvres": 68,
+        "unnecessary_manoeuvres": 19,
+        "missed_dangerous": 101,
+        "recall": 0.32666666666666666,
+        "expected_cost_norm": 0.04994595404699824,
+        "net_benefit": 0.021568297719899668
+      },
+      {
+        "cost_ratio": 0.13264129161351101,
+        "manoeuvres": 44,
+        "unnecessary_manoeuvres": 8,
+        "missed_dangerous": 114,
+        "recall": 0.24,
+        "expected_cost_norm": 0.055300515381169583,
+        "net_benefit": 0.016048267534277457
+      },
+      {
+        "cost_ratio": 0.16540742168000558,
+        "manoeuvres": 25,
+        "unnecessary_manoeuvres": 4,
+        "missed_dangerous": 129,
+        "recall": 0.14,
+        "expected_cost_norm": 0.06143755677988008,
+        "net_benefit": 0.009324984913390011
+      },
+      {
+        "cost_ratio": 0.20626770754424922,
+        "manoeuvres": 10,
+        "unnecessary_manoeuvres": 1,
+        "missed_dangerous": 141,
+        "recall": 0.06,
+        "expected_cost_norm": 0.06601877114695084,
+        "net_benefit": 0.004033285359583528
+      },
+      {
+        "cost_ratio": 0.2572216333670291,
+        "manoeuvres": 2,
+        "unnecessary_manoeuvres": 0,
+        "missed_dangerous": 148,
+        "recall": 0.013333333333333334,
+        "expected_cost_norm": 0.06853458387943426,
+        "net_benefit": 0.0009229349330872173
+      },
+      {
+        "cost_ratio": 0.3207626121398996,
+        "manoeuvres": 0,
+        "unnecessary_manoeuvres": 0,
+        "missed_dangerous": 150,
+        "recall": 0.0,
+        "expected_cost_norm": 0.0692201199815413,
+        "net_benefit": 0.0
+      },
+      {
+        "cost_ratio": 0.4,
+        "manoeuvres": 0,
+        "unnecessary_manoeuvres": 0,
+        "missed_dangerous": 150,
+        "recall": 0.0,
+        "expected_cost_norm": 0.0692201199815413,
+        "net_benefit": 0.0
+      }
+    ]
+  },
+  "lomo_evaluation": {
+    "n_missions_evaluated": 12,
+    "mean_aegis_pr_auc": 0.4701,
+    "mean_baseline_pr_auc": 0.4149,
+    "mean_aegis_mse": 39.2232,
+    "mean_baseline_mse": 96.0965,
+    "per_mission": [
+      {
+        "mission_id": 1,
+        "n_events": 1666,
+        "n_positives": 42,
+        "aegis_pr_auc": 0.3438,
+        "baseline_pr_auc": 0.3543,
+        "aegis_mse": 37.0435,
+        "baseline_mse": 79.3039
+      },
+      {
+        "mission_id": 2,
+        "n_events": 1469,
+        "n_positives": 42,
+        "aegis_pr_auc": 0.6824,
+        "baseline_pr_auc": 0.5969,
+        "aegis_mse": 32.8788,
+        "baseline_mse": 77.5556
+      },
+      {
+        "mission_id": 3,
+        "n_events": 427,
+        "n_positives": 16,
+        "aegis_pr_auc": 0.5186,
+        "baseline_pr_auc": 0.4472,
+        "aegis_mse": 48.4185,
+        "baseline_mse": 106.0385
+      },
+      {
+        "mission_id": 4,
+        "n_events": 253,
+        "n_positives": 11,
+        "aegis_pr_auc": 0.8593,
+        "baseline_pr_auc": 0.7979,
+        "aegis_mse": 31.8302,
+        "baseline_mse": 77.6288
+      },
+      {
+        "mission_id": 5,
+        "n_events": 1622,
+        "n_positives": 25,
+        "aegis_pr_auc": 0.5035,
+        "baseline_pr_auc": 0.3405,
+        "aegis_mse": 40.6997,
+        "baseline_mse": 104.1917
+      },
+      {
+        "mission_id": 6,
+        "n_events": 694,
+        "n_positives": 9,
+        "aegis_pr_auc": 0.2189,
+        "baseline_pr_auc": 0.0808,
+        "aegis_mse": 45.3129,
+        "baseline_mse": 139.8655
+      },
+      {
+        "mission_id": 7,
+        "n_events": 1451,
+        "n_positives": 6,
+        "aegis_pr_auc": 0.0455,
+        "baseline_pr_auc": 0.0681,
+        "aegis_mse": 36.0346,
+        "baseline_mse": 94.1221
+      },
+      {
+        "mission_id": 9,
+        "n_events": 304,
+        "n_positives": 3,
+        "aegis_pr_auc": 0.2995,
+        "baseline_pr_auc": 0.0688,
+        "aegis_mse": 35.5447,
+        "baseline_mse": 94.9304
+      },
+      {
+        "mission_id": 15,
+        "n_events": 1639,
+        "n_positives": 31,
+        "aegis_pr_auc": 0.4551,
+        "baseline_pr_auc": 0.4913,
+        "aegis_mse": 32.4771,
+        "baseline_mse": 76.5228
+      },
+      {
+        "mission_id": 16,
+        "n_events": 69,
+        "n_positives": 9,
+        "aegis_pr_auc": 0.5658,
+        "baseline_pr_auc": 0.6527,
+        "aegis_mse": 54.6015,
+        "baseline_mse": 95.0135
+      },
+      {
+        "mission_id": 18,
+        "n_events": 96,
+        "n_positives": 6,
+        "aegis_pr_auc": 0.8972,
+        "baseline_pr_auc": 0.7619,
+        "aegis_mse": 42.6075,
+        "baseline_mse": 124.8384
+      },
+      {
+        "mission_id": 19,
+        "n_events": 626,
+        "n_positives": 10,
+        "aegis_pr_auc": 0.2513,
+        "baseline_pr_auc": 0.3187,
+        "aegis_mse": 33.2299,
+        "baseline_mse": 83.1466
+      }
+    ]
+  },
+  "value_of_waiting": [
+    {
+      "cutoff_days": 6.0,
+      "analysis_only": false,
+      "n_events": 1619,
+      "n_positives": 96,
+      "aegis_pr_auc": 0.3726,
+      "baseline_pr_auc": 0.2837,
+      "aegis_expected_cost": 0.01336,
+      "baseline_expected_cost": 0.01927,
+      "aegis_recall": 0.8333,
+      "baseline_recall": 0.7292,
+      "aegis_unnecessary": 201,
+      "baseline_unnecessary": 189
+    },
+    {
+      "cutoff_days": 5.0,
+      "analysis_only": false,
+      "n_events": 1753,
+      "n_positives": 106,
+      "aegis_pr_auc": 0.3966,
+      "baseline_pr_auc": 0.3573,
+      "aegis_expected_cost": 0.01631,
+      "baseline_expected_cost": 0.01553,
+      "aegis_recall": 0.783,
+      "baseline_recall": 0.7925,
+      "aegis_unnecessary": 196,
+      "baseline_unnecessary": 177
+    },
+    {
+      "cutoff_days": 4.0,
+      "analysis_only": false,
+      "n_events": 1890,
+      "n_positives": 121,
+      "aegis_pr_auc": 0.5029,
+      "baseline_pr_auc": 0.4338,
+      "aegis_expected_cost": 0.01582,
+      "baseline_expected_cost": 0.01842,
+      "aegis_recall": 0.7934,
+      "baseline_recall": 0.7521,
+      "aegis_unnecessary": 148,
+      "baseline_unnecessary": 149
+    },
+    {
+      "cutoff_days": 3.0,
+      "analysis_only": false,
+      "n_events": 2045,
+      "n_positives": 138,
+      "aegis_pr_auc": 0.6312,
+      "baseline_pr_auc": 0.4876,
+      "aegis_expected_cost": 0.01398,
+      "baseline_expected_cost": 0.01587,
+      "aegis_recall": 0.8261,
+      "baseline_recall": 0.7971,
+      "aegis_unnecessary": 115,
+      "baseline_unnecessary": 112
+    },
+    {
+      "cutoff_days": 2.0,
+      "analysis_only": false,
+      "n_events": 2167,
+      "n_positives": 150,
+      "aegis_pr_auc": 0.6953,
+      "baseline_pr_auc": 0.6651,
+      "aegis_expected_cost": 0.01485,
+      "baseline_expected_cost": 0.0178,
+      "aegis_recall": 0.8133,
+      "baseline_recall": 0.7667,
+      "aegis_unnecessary": 87,
+      "baseline_unnecessary": 63
+    }
+  ],
+  "failure_gallery": [
+    {
+      "event_uid": "test_936",
+      "failure_type": "False Negative / Underestimated Risk",
+      "final_risk": -4.639,
+      "pred_final_risk": -27.35,
+      "last_risk_t2": -18.916,
+      "calibrated_prob": 0.0016,
+      "baseline_a_bin": 0,
+      "reason": "Late risk spike after T-2d: pre-cutoff history stayed deeply low (no early signal)."
+    },
+    {
+      "event_uid": "test_1640",
+      "failure_type": "False Negative / Underestimated Risk",
+      "final_risk": -4.116,
+      "pred_final_risk": -24.329,
+      "last_risk_t2": -23.016,
+      "calibrated_prob": 0.0016,
+      "baseline_a_bin": 0,
+      "reason": "Late risk spike after T-2d: pre-cutoff history stayed deeply low (no early signal)."
+    },
+    {
+      "event_uid": "test_709",
+      "failure_type": "False Negative / Underestimated Risk",
+      "final_risk": -4.933,
+      "pred_final_risk": -17.319,
+      "last_risk_t2": -30.0,
+      "calibrated_prob": 0.0016,
+      "baseline_a_bin": 0,
+      "reason": "Late risk spike after T-2d: pre-cutoff history stayed deeply low (no early signal)."
+    },
+    {
+      "event_uid": "test_689",
+      "failure_type": "False Negative / Underestimated Risk",
+      "final_risk": -5.368,
+      "pred_final_risk": -19.73,
+      "last_risk_t2": -30.0,
+      "calibrated_prob": 0.0017,
+      "baseline_a_bin": 0,
+      "reason": "Late risk spike after T-2d: pre-cutoff history stayed deeply low (no early signal)."
+    },
+    {
+      "event_uid": "test_1386",
+      "failure_type": "False Positive / Late Decay",
+      "final_risk": -6.915,
+      "pred_final_risk": -8.416,
+      "last_risk_t2": -4.687,
+      "calibrated_prob": 0.4817,
+      "baseline_a_bin": 1,
+      "reason": "Sustained high pre-cutoff risk (< -6) that partially decayed only inside T-2d."
+    },
+    {
+      "event_uid": "test_216",
+      "failure_type": "False Positive / Late Decay",
+      "final_risk": -7.626,
+      "pred_final_risk": -8.781,
+      "last_risk_t2": -5.305,
+      "calibrated_prob": 0.3554,
+      "baseline_a_bin": 1,
+      "reason": "Sustained high pre-cutoff risk (< -6) that partially decayed only inside T-2d."
+    },
+    {
+      "event_uid": "test_2067",
+      "failure_type": "False Positive / Late Decay",
+      "final_risk": -14.759,
+      "pred_final_risk": -11.774,
+      "last_risk_t2": -5.305,
+      "calibrated_prob": 0.3305,
+      "baseline_a_bin": 1,
+      "reason": "Sustained high pre-cutoff risk (< -6) that partially decayed only inside T-2d."
+    },
+    {
+      "event_uid": "test_409",
+      "failure_type": "False Positive / Late Decay",
+      "final_risk": -8.321,
+      "pred_final_risk": -15.16,
+      "last_risk_t2": -5.819,
+      "calibrated_prob": 0.3058,
+      "baseline_a_bin": 1,
+      "reason": "Sustained high pre-cutoff risk (< -6) that partially decayed only inside T-2d."
+    }
+  ]
+}

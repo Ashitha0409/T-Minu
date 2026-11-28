@@ -1,0 +1,92 @@
+[
+  {
+    "variant": "full_aegis_default",
+    "pr_auc": 0.69535,
+    "brier": 0.05124,
+    "ece": 0.05168,
+    "mse_all": 35.8028,
+    "mse_dangerous": 100.4367,
+    "unnecessary_at_base_recall": 59,
+    "f2_at_base_recall": 0.7429
+  },
+  {
+    "variant": "no_calibration_raw",
+    "pr_auc": 0.69535,
+    "brier": 0.05067,
+    "ece": 0.05189,
+    "mse_all": 35.8028,
+    "mse_dangerous": 100.4367,
+    "unnecessary_at_base_recall": 59,
+    "f2_at_base_recall": 0.7429
+  },
+  {
+    "variant": "with_class_weight",
+    "pr_auc": 0.44017,
+    "brier": 0.0609,
+    "ece": 0.05788,
+    "mse_all": 35.8028,
+    "mse_dangerous": 100.4367,
+    "unnecessary_at_base_recall": 129,
+    "f2_at_base_recall": 0.7418
+  },
+  {
+    "variant": "with_multi_cutoff_aug",
+    "pr_auc": 0.62791,
+    "brier": 0.05494,
+    "ece": 0.05173,
+    "mse_all": 35.4659,
+    "mse_dangerous": 104.8653,
+    "unnecessary_at_base_recall": 92,
+    "f2_at_base_recall": 0.7125
+  },
+  {
+    "variant": "with_mission_id_ablation",
+    "pr_auc": 0.6904,
+    "brier": 0.05086,
+    "ece": 0.05124,
+    "mse_all": 35.7646,
+    "mse_dangerous": 100.2576,
+    "unnecessary_at_base_recall": 57,
+    "f2_at_base_recall": 0.7448
+  },
+  {
+    "variant": "drop_physics",
+    "pr_auc": 0.68672,
+    "brier": 0.05155,
+    "ece": 0.05183,
+    "mse_all": 35.868,
+    "mse_dangerous": 99.6199,
+    "unnecessary_at_base_recall": 59,
+    "f2_at_base_recall": 0.7429
+  },
+  {
+    "variant": "drop_dynamics",
+    "pr_auc": 0.68195,
+    "brier": 0.05156,
+    "ece": 0.05191,
+    "mse_all": 35.3482,
+    "mse_dangerous": 101.4209,
+    "unnecessary_at_base_recall": 59,
+    "f2_at_base_recall": 0.7429
+  },
+  {
+    "variant": "drop_uncertainty_collapse",
+    "pr_auc": 0.62894,
+    "brier": 0.05459,
+    "ece": 0.05323,
+    "mse_all": 36.6018,
+    "mse_dangerous": 99.7862,
+    "unnecessary_at_base_recall": 65,
+    "f2_at_base_recall": 0.7372
+  },
+  {
+    "variant": "drop_od_quality",
+    "pr_auc": 0.69339,
+    "brier": 0.05208,
+    "ece": 0.05259,
+    "mse_all": 36.7653,
+    "mse_dangerous": 106.6995,
+    "unnecessary_at_base_recall": 67,
+    "f2_at_base_recall": 0.7353
+  }
+]

@@ -1,0 +1,12 @@
+# Raw and derived large data files
+data/raw/**/*.zip
+data/raw/**/*.csv
+data/interim/
+data/processed/
+results/*.joblib
+results/*.pkl
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.venv/

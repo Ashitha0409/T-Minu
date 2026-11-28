@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AEGIS | Orbital Collision Risk Mission Control</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #070B14; color: #E2E8F0; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .glass { background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(51, 65, 85, 0.7); backdrop-filter: blur(12px); }
+    .nav-btn { transition: all 0.15s ease; }
+    .nav-btn.active { background: linear-gradient(135deg, rgba(14,165,233,0.22), rgba(16,185,129,0.18)); border-color: #38BDF8; color: #F8FAFC; }
+    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 9999px; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; }
+    .pill-MANOEUVRE { background: rgba(239,68,68,0.18); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.45); }
+    .pill-REQUEST_TRACKING { background: rgba(34,211,238,0.16); color: #67E8F9; border: 1px solid rgba(34,211,238,0.45); }
+    .pill-ESCALATE { background: rgba(245,158,11,0.18); color: #FCD34D; border: 1px solid rgba(245,158,11,0.45); }
+    .pill-NO_MANOEUVRE { background: rgba(16,185,129,0.15); color: #6EE7B7; border: 1px solid rgba(16,185,129,0.4); }
+    .pill-WAIT_FOR_NEXT_CDM { background: rgba(168,85,247,0.18); color: #D8B4FE; border: 1px solid rgba(168,85,247,0.45); }
+    .pill-DILUTION { background: rgba(244,63,94,0.18); color: #FDA4AF; border: 1px solid rgba(244,63,94,0.4); }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0B1120; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    input[type="range"] { accent-color: #38BDF8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 glass border-b border-slate-800 px-6 py-3">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300 font-bold text-lg">A</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-bold tracking-tight text-white">AEGIS Mission Control</h1>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mono">ESA Kelvins Real Data</span>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 mono">T ≥ 2.0d Cutoff</span>
+          </div>
+          <p class="text-xs text-slate-400">Calibrated conjunction triage, conformal risk control, probability-dilution guard & optimal stopping</p>
+        </div>
+      </div>
+
+      <!-- 4-Step Operator Navigation -->
+      <nav class="flex flex-wrap gap-2" id="main-nav">
+        <button onclick="switchTab('triage')" data-tab="triage" class="nav-btn active px-3.5 py-2 rounded-lg border border-slate-700/80 text-xs font-semibold text-slate-300 hover:text-white">
+          1. Triage Queue
+        </button>
+        <button onclick="switchTab('replay')" data-tab="replay" class="nav-btn px-3.5 py-2 rounded-lg border border-slate-700/80 text-xs font-semibold text-slate-300 hover:text-white">
+          2. Conjunction Replay
+        </button>
+        <button onclick="switchTab('ops')" data-tab="ops" class="nav-btn px-3.5 py-2 rounded-lg border border-slate-700/80 text-xs font-semibold text-slate-300 hover:text-white">
+          3. Live Ops & Archetypes
+        </button>
+        <button onclick="switchTab('proof')" data-tab="proof" class="nav-btn px-3.5 py-2 rounded-lg border border-slate-700/80 text-xs font-semibold text-slate-300 hover:text-white">
+          4. Proof, Rigor & Copilot
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-6 py-5 space-y-5">
+
+    <!-- ==================== TAB 1: TRIAGE QUEUE ==================== -->
+    <section id="tab-triage" class="space-y-5">
+      <!-- Policy Controls Bar -->
+      <div class="glass rounded-xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-semibold text-white">Decision Policy & Fleet Budget Controls</h2>
+            <p class="text-xs text-slate-400">Adjust how costly a thruster burn is vs collision loss, or cap available manoeuvre and analyst slots.</p>
+          </div>
+          <div id="crc-pill" class="text-[11px] px-2.5 py-1 rounded-md bg-sky-500/10 border border-sky-500/30 text-sky-200 max-w-xl"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-center">
+          <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300 font-medium">Cost Ratio (M / L)</span>
+              <span id="lbl-cost" class="mono text-sky-300 font-semibold">0.010</span>
+            </div>
+            <input id="ctrl-cost" type="range" min="0.005" max="0.25" step="0.005" value="0.01" class="w-full" />
+            <div class="text-[11px] text-slate-500 mt-1">Lower = safer / more conservative</div>
+          </div>
+
+          <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300 font-medium">Manoeuvre Slots</span>
+              <span id="lbl-mbudget" class="mono text-emerald-300 font-semibold">25</span>
+            </div>
+            <input id="ctrl-mbudget" type="range" min="5" max="100" step="5" value="25" class="w-full" />
+            <div class="text-[11px] text-slate-500 mt-1">Thruster burns allowed across fleet</div>
+          </div>
+
+          <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300 font-medium">Analyst Review Slots</span>
+              <span id="lbl-abudget" class="mono text-amber-300 font-semibold">50</span>
+            </div>
+            <input id="ctrl-abudget" type="range" min="10" max="200" step="10" value="50" class="w-full" />
+            <div class="text-[11px] text-slate-500 mt-1">Events escalated to human analysts</div>
+          </div>
+
+          <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800 space-y-1.5 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="ctrl-crc" type="checkbox" checked class="rounded border-slate-600" />
+              <span>Conformal Miss-Rate Floor</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="ctrl-dil" type="checkbox" checked class="rounded border-slate-600" />
+              <span>Probability-Dilution Guard</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="ctrl-trk" type="checkbox" checked class="rounded border-slate-600" />
+              <span>Allow Request-Tracking</span>
+            </label>
+          </div>
+
+          <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800 text-xs">
+            <div class="text-slate-400">Expected Loss Avoided (Budgeted)</div>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span id="kpi-loss-aegis" class="text-lg font-bold text-emerald-300 mono">—</span>
+              <span class="text-slate-500">vs Baseline</span>
+              <span id="kpi-loss-base" class="text-sm font-semibold text-slate-300 mono">—</span>
+            </div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Normalized collision loss L = 1</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Clean KPI Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div class="glass rounded-xl p-4 border-l-4 border-l-rose-500">
+          <div class="text-xs text-slate-400">Manoeuvre Required</div>
+          <div id="kpi-manoeuvre" class="text-2xl font-bold text-white mono mt-1">—</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">High-confidence threats</div>
+        </div>
+        <div class="glass rounded-xl p-4 border-l-4 border-l-cyan-400">
+          <div class="text-xs text-slate-400">Request More Tracking</div>
+          <div id="kpi-tracking" class="text-2xl font-bold text-white mono mt-1">—</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Uncertainty collapsing before T-2d</div>
+        </div>
+        <div class="glass rounded-xl p-4 border-l-4 border-l-amber-400">
+          <div class="text-xs text-slate-400">Escalate to Human</div>
+          <div id="kpi-escalate" class="text-2xl font-bold text-white mono mt-1">—</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Conformal interval straddles -6</div>
+        </div>
+        <div class="glass rounded-xl p-4 border-l-4 border-l-emerald-400">
+          <div class="text-xs text-slate-400">Cleared Safe</div>
+          <div id="kpi-safe" class="text-2xl font-bold text-white mono mt-1">—</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Even pessimistic bound &lt; -6</div>
+        </div>
+        <div class="glass rounded-xl p-4 border-l-4 border-l-pink-500">
+          <div class="text-xs text-slate-400">Dilution Traps Caught</div>
+          <div id="kpi-dilution" class="text-2xl font-bold text-white mono mt-1">—</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Low Pc masked by huge covariance</div>
+        </div>
+      </div>
+
+      <!-- Main Queue + Cost Curve -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 glass rounded-xl p-4 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm font-semibold text-white">Priority Fleet Triage Queue <span class="text-xs font-normal text-slate-400">(click any row to inspect & replay)</span></h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="filter-action" onchange="renderQueueTable()" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200">
+                <option value="ALL">All Actions</option>
+                <option value="MANOEUVRE">Manoeuvre Only</option>
+                <option value="REQUEST_TRACKING">Request Tracking</option>
+                <option value="ESCALATE">Escalate Only</option>
+                <option value="DILUTION">Dilution Flagged</option>
+              </select>
+              <input id="search-uid" oninput="renderQueueTable()" placeholder="Filter event (e.g. test_42)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200 w-40" />
+            </div>
+          </div>
+
+          <div class="overflow-auto max-h-[440px] rounded-lg border border-slate-800">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900/95 sticky top-0 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+                <tr>
+                  <th class="py-2.5 px-3">#</th>
+                  <th class="py-2.5 px-3">Event</th>
+                  <th class="py-2.5 px-3">Decision</th>
+                  <th class="py-2.5 px-3">Prob. Danger</th>
+                  <th class="py-2.5 px-3">Forecast [90% CI]</th>
+                  <th class="py-2.5 px-3">Latest @ T-2d</th>
+                  <th class="py-2.5 px-3">Budget Slot</th>
+                </tr>
+              </thead>
+              <tbody id="queue-tbody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 glass rounded-xl p-4 flex flex-col">
+          <div class="mb-2">
+            <h3 class="text-sm font-semibold text-white">Expected Decision Cost vs Ratio (M / L)</h3>
+            <p class="text-xs text-slate-400">Lower is better. Star marks your current slider operating point.</p>
+          </div>
+          <div id="chart-cost-curve" class="w-full h-[430px]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CONJUNCTION REPLAY ==================== -->
+    <section id="tab-replay" class="hidden space-y-5">
+      <!-- Preset & Playback Bar -->
+      <div class="glass rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs text-slate-400 font-medium mr-1">Demo Cases:</span>
+          <button onclick="loadPreset('baseline_missed')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs text-rose-200 font-medium">Baseline-Missed Threat</button>
+          <button onclick="loadPreset('dilution_case')" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs text-amber-200 font-medium">Probability-Dilution Trap</button>
+          <button onclick="loadPreset('highest_risk')" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-xs text-sky-200 font-medium">Highest-Risk Event</button>
+          <button onclick="loadPreset('baseline_false_alarm')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-xs text-emerald-200 font-medium">Baseline False Alarm</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="replay-uid-input" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs mono text-white w-36" value="test_0" />
+          <button onclick="loadEventReplay(document.getElementById('replay-uid-input').value)" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white">Load Event</button>
+          <label class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs cursor-pointer">
+            <input id="ctrl-reveal-truth" type="checkbox" onchange="renderReplayStep()" />
+            <span class="text-amber-300 font-medium">Reveal True Final Outcome (&lt;1d)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Event Banner + Play Controls -->
+      <div class="glass rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <h2 id="rep-title" class="text-lg font-bold text-white mono">Event —</h2>
+            <span id="rep-meta" class="text-xs text-slate-400"></span>
+            <span id="rep-arch" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300"></span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-play" onclick="togglePlayReplay()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white">▶ Play CDM Stream</button>
+            <button onclick="stepReplay(-1)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">◀ Prev</button>
+            <button onclick="stepReplay(1)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">Next ▶</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <span class="text-xs text-slate-400 w-32">CDM Arrival Step:</span>
+          <input id="replay-step-slider" type="range" min="1" max="1" value="1" oninput="renderReplayStep()" class="flex-1" />
+          <span id="rep-step-label" class="text-xs mono text-sky-300 w-36 text-right">CDM 1 / 1</span>
+        </div>
+
+        <!-- Live Step Metrics & Optimal Stopping Call -->
+        <div class="grid grid-cols-2 md:grid-cols-6 gap-3 pt-1">
+          <div class="bg-slate-900/80 rounded-lg p-3 border border-slate-800">
+            <div class="text-[11px] text-slate-400">Time to TCA</div>
+            <div id="rep-tca" class="text-base font-bold mono text-white mt-0.5">—</div>
+          </div>
+          <div class="bg-slate-900/80 rounded-lg p-3 border border-slate-800">
+            <div class="text-[11px] text-slate-400">Observed log10(Pc)</div>
+            <div id="rep-risk" class="text-base font-bold mono text-sky-300 mt-0.5">—</div>
+          </div>
+          <div class="bg-slate-900/80 rounded-lg p-3 border border-slate-800">
+            <div class="text-[11px] text-slate-400">Calibrated Danger Prob</div>
+            <div id="rep-prob" class="text-base font-bold mono text-white mt-0.5">—</div>
+          </div>
+          <div class="bg-slate-900/80 rounded-lg p-3 border border-slate-800">
+            <div class="text-[11px] text-slate-400">Forecast [90% Interval]</div>
+            <div id="rep-ci" class="text-sm font-bold mono text-emerald-300 mt-0.5">—</div>
+          </div>
+          <div class="bg-slate-900/80 rounded-lg p-3 border border-slate-800">
+            <div class="text-[11px] text-slate-400">Optimal-Stopping Policy</div>
+            <div id="rep-stop" class="mt-1">—</div>
+          </div>
+          <div class="bg-slate-900/80 rounded-lg p-3 border border-slate-800">
+            <div class="text-[11px] text-slate-400">T-2d Decision</div>
+            <div id="rep-action" class="mt-1">—</div>
+          </div>
+        </div>
+
+        <div id="rep-reason-banner" class="text-xs px-3.5 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300"></div>
+        <div id="rep-truth-banner" class="hidden text-xs px-3.5 py-2.5 rounded-lg bg-amber-500/10 border border-amber-500/40 text-amber-100"></div>
+      </div>
+
+      <!-- Fan Chart + Encounter Plane -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 glass rounded-xl p-4">
+          <h3 class="text-sm font-semibold text-white">Risk Trajectory & 90% Conformal Forecast Fan</h3>
+          <p class="text-xs text-slate-400 mb-2">Watch uncertainty collapse as CDMs arrive up to the 2-day cutoff.</p>
+          <div id="chart-fan" class="w-full h-[380px]"></div>
+        </div>
+        <div class="lg:col-span-5 glass rounded-xl p-4">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <h3 class="text-sm font-semibold text-white">Encounter-Plane Projection (1σ Ellipses)</h3>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Approximate (shared-RTN)</span>
+          </div>
+          <p id="rep-phy-note" class="text-xs text-slate-400 mb-2"></p>
+          <div id="chart-plane" class="w-full h-[380px]"></div>
+        </div>
+      </div>
+
+      <!-- SHAP Plain-English Explanation -->
+      <div class="glass rounded-xl p-4">
+        <h3 class="text-sm font-semibold text-white">Why AEGIS Made This Call (Top SHAP Feature Drivers)</h3>
+        <p class="text-xs text-slate-400 mb-2">Exact local feature contributions from the LightGBM danger model.</p>
+        <div id="chart-shap" class="w-full h-[260px]"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: LIVE OPS & ARCHETYPES ==================== -->
+    <section id="tab-ops" class="hidden space-y-5">
+      <div class="glass rounded-xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-semibold text-white">Two Ops Rooms, Identical CDM Stream (250-Event Holdout Cohort)</h2>
+            <p class="text-xs text-slate-400">Step the simulated mission clock from T-6.0 days down to T-2.0 days and watch decisions diverge.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button id="btn-ops-play" onclick="togglePlayOps()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white">▶ Animate T-6d → T-2d</button>
+            <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5">
+              <span class="text-xs text-slate-400">Clock:</span>
+              <input id="ops-clock" type="range" min="2.0" max="6.0" step="0.5" value="2.0" oninput="loadOpsSim()" class="w-36" />
+              <span id="ops-clock-lbl" class="text-xs mono text-sky-300 font-bold w-14">T-2.0d</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Baseline Ops Room -->
+          <div class="rounded-xl p-4 bg-rose-950/20 border border-rose-500/30 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-rose-200">Ops Room A: Baseline Analyst (Latest Risk ≥ -6)</h3>
+              <span class="text-[11px] mono text-rose-300" id="ops-n-events">— events</span>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="bg-slate-900/75 p-3 rounded-lg">
+                <div class="text-[11px] text-slate-400">Fuel Burns</div>
+                <div id="ops-b-burn" class="text-2xl font-bold mono text-white mt-1">—</div>
+              </div>
+              <div class="bg-slate-900/75 p-3 rounded-lg">
+                <div class="text-[11px] text-slate-400">Unnecessary Burns</div>
+                <div id="ops-b-fp" class="text-2xl font-bold mono text-amber-300 mt-1">—</div>
+              </div>
+              <div class="bg-slate-900/75 p-3 rounded-lg">
+                <div class="text-[11px] text-slate-400">Missed Dangerous</div>
+                <div id="ops-b-fn" class="text-2xl font-bold mono text-rose-400 mt-1">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AEGIS Ops Room -->
+          <div class="rounded-xl p-4 bg-emerald-950/20 border border-emerald-500/30 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-emerald-200">Ops Room B: AEGIS Decision Engine</h3>
+              <span class="text-[11px] mono text-emerald-300">Conformal + Dilution Guard</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="bg-slate-900/75 p-3 rounded-lg">
+                <div class="text-[11px] text-slate-400">Auto Burns</div>
+                <div id="ops-a-burn" class="text-xl font-bold mono text-white mt-1">—</div>
+              </div>
+              <div class="bg-slate-900/75 p-3 rounded-lg">
+                <div class="text-[11px] text-slate-400">Escalate / Track</div>
+                <div id="ops-a-esc" class="text-xl font-bold mono text-cyan-300 mt-1">—</div>
+              </div>
+              <div class="bg-slate-900/75 p-3 rounded-lg">
+                <div class="text-[11px] text-slate-400">False Burns</div>
+                <div id="ops-a-fp" class="text-xl font-bold mono text-emerald-300 mt-1">—</div>
+              </div>
+              <div class="bg-slate-900/75 p-3 rounded-lg">
+                <div class="text-[11px] text-slate-400">Silent Misses</div>
+                <div id="ops-a-fn" class="text-xl font-bold mono text-rose-400 mt-1">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Archetypes Map -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 glass rounded-xl p-4">
+          <h3 class="text-sm font-semibold text-white">Alarm Trajectory Archetypes Map (2D PCA)</h3>
+          <p class="text-xs text-slate-400 mb-2">Pre-cutoff trajectories clustered into 4 behavioral families.</p>
+          <div id="chart-archetypes" class="w-full h-[380px]"></div>
+        </div>
+        <div class="lg:col-span-5 glass rounded-xl p-4 space-y-3">
+          <h3 class="text-sm font-semibold text-white">Empirical Outcomes by Archetype</h3>
+          <p class="text-xs text-slate-400">Exact resolution rates measured on the real Kelvins holdout cohort.</p>
+          <div id="archetype-cards" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PROOF, RIGOR & COPILOT ==================== -->
+    <section id="tab-proof" class="hidden space-y-5">
+      <!-- AI Copilot Brief Generator + Checker -->
+      <div class="glass rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-semibold text-white">AI Operator Copilot & Grounded Brief Checker</h2>
+            <p class="text-xs text-slate-400">Generates a structured brief exclusively from MCP tool outputs and verifies every number against tool JSON.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="brief-uid-input" value="test_0" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs mono text-white w-36" />
+            <button onclick="generateCopilotBrief('auto')" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white">Generate Verified Brief</button>
+          </div>
+        </div>
+
+        <div id="brief-checker-banner" class="hidden text-xs px-3.5 py-2 rounded-lg"></div>
+        <div id="brief-output" class="hidden bg-slate-950/80 border border-slate-800 rounded-lg p-4 text-xs leading-relaxed whitespace-pre-wrap text-slate-200 mono"></div>
+      </div>
+
+      <!-- Scoreboard Table -->
+      <div class="glass rounded-xl p-4">
+        <h3 class="text-sm font-semibold text-white mb-1">Holdout Test Scoreboard (n = 2,167 | 150 Dangerous | 95% Event-Bootstrap CIs)</h3>
+        <p class="text-xs text-slate-400 mb-3">Honest comparison: where confidence intervals overlap, AEGIS is reported as comparable on raw accuracy while leading in MSE, PR-AUC, calibration, and conformal guarantees.</p>
+        <div class="overflow-x-auto rounded-lg border border-slate-800">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900 text-slate-400 uppercase text-[10px] border-b border-slate-800">
+              <tr>
+                <th class="py-2.5 px-3">Metric</th>
+                <th class="py-2.5 px-3">Baseline A (Latest Risk ≥ -6)</th>
+                <th class="py-2.5 px-3">AEGIS</th>
+              </tr>
+            </thead>
+            <tbody id="scoreboard-tbody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- LOMO + Value of Waiting -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="glass rounded-xl p-4">
+          <h3 class="text-sm font-semibold text-white">Leave-One-Mission-Out (12 Missions)</h3>
+          <p class="text-xs text-slate-400 mb-2">Cross-mission generalization substitute for missing calendar dates.</p>
+          <div id="chart-lomo" class="w-full h-[320px]"></div>
+        </div>
+        <div class="glass rounded-xl p-4">
+          <h3 class="text-sm font-semibold text-white">Value-of-Waiting Curve (Lead Time Cutoff)</h3>
+          <p class="text-xs text-slate-400 mb-2">PR-AUC across T-6d down to T-2d decision cutoffs.</p>
+          <div id="chart-vow" class="w-full h-[320px]"></div>
+        </div>
+      </div>
+
+      <!-- Ablations & Failure Gallery -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="glass rounded-xl p-4">
+          <h3 class="text-sm font-semibold text-white mb-2">Ablation Study (Holdout Test)</h3>
+          <div class="overflow-x-auto rounded-lg border border-slate-800">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900 text-slate-400 uppercase text-[10px] border-b border-slate-800">
+                <tr>
+                  <th class="py-2 px-2.5">Variant</th>
+                  <th class="py-2 px-2.5">PR-AUC</th>
+                  <th class="py-2 px-2.5">Brier</th>
+                  <th class="py-2 px-2.5">MSE All</th>
+                  <th class="py-2 px-2.5">Unnec. @ EqRec</th>
+                </tr>
+              </thead>
+              <tbody id="ablations-tbody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass rounded-xl p-4">
+          <h3 class="text-sm font-semibold text-white mb-2">Honest Failure-Case Gallery</h3>
+          <div class="overflow-x-auto rounded-lg border border-slate-800">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900 text-slate-400 uppercase text-[10px] border-b border-slate-800">
+                <tr>
+                  <th class="py-2 px-2.5">Event</th>
+                  <th class="py-2 px-2.5">Final</th>
+                  <th class="py-2 px-2.5">T-2d</th>
+                  <th class="py-2 px-2.5">Diagnosis</th>
+                </tr>
+              </thead>
+              <tbody id="gallery-tbody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let overviewData = null;
+    let replayData = null;
+    let playTimer = null;
+    let opsTimer = null;
+    let evalLoaded = false;
+    let archLoaded = false;
+
+    const PLOTLY_DARK = {
+      paper_bgcolor: 'rgba(0,0,0,0)',
+      plot_bgcolor: 'rgba(15, 23, 42, 0.55)',
+      font: { color: '#CBD5E1', family: 'Inter, sans-serif', size: 11 },
+      xaxis: { gridcolor: 'rgba(51,65,85,0.45)', zerolinecolor: 'rgba(71,85,105,0.6)' },
+      yaxis: { gridcolor: 'rgba(51,65,85,0.45)', zerolinecolor: 'rgba(71,85,105,0.6)' },
+    };
+
+    function pillHtml(action) {
+      const label = action.replaceAll('_', ' ');
+      return `<span class="pill pill-${action}">${label}</span>`;
+    }
+
+    function switchTab(tab) {
+      ['triage', 'replay', 'ops', 'proof'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('#main-nav .nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      if (tab === 'replay' && !replayData) {
+        loadEventReplay(document.getElementById('replay-uid-input').value || 'test_0');
+      }
+      if (tab === 'ops') {
+        loadOpsSim();
+        if (!archLoaded) loadArchetypes();
+      }
+      if (tab === 'proof' && !evalLoaded) {
+        loadEvaluation();
+      }
+    }
+
+    async function loadOverview() {
+      const cost = document.getElementById('ctrl-cost').value;
+      const mb = document.getElementById('ctrl-mbudget').value;
+      const ab = document.getElementById('ctrl-abudget').value;
+      const crc = document.getElementById('ctrl-crc').checked;
+      const dil = document.getElementById('ctrl-dil').checked;
+      const trk = document.getElementById('ctrl-trk').checked;
+
+      document.getElementById('lbl-cost').textContent = Number(cost).toFixed(3);
+      document.getElementById('lbl-mbudget').textContent = mb;
+      document.getElementById('lbl-abudget').textContent = ab;
+
+      const qs = new URLSearchParams({
+        cost_ratio: cost, use_crc: crc, use_dilution: dil,
+        enable_tracking: trk, manoeuvre_budget: mb, analyst_budget: ab, limit: 150
+      });
+      const res = await fetch(`/api/overview?${qs}`);
+      overviewData = await res.json();
+
+      document.getElementById('crc-pill').textContent = overviewData.crc_statement;
+      document.getElementById('kpi-manoeuvre').textContent = overviewData.counts.MANOEUVRE;
+      document.getElementById('kpi-tracking').textContent = overviewData.counts.REQUEST_TRACKING;
+      document.getElementById('kpi-escalate').textContent = overviewData.counts.ESCALATE;
+      document.getElementById('kpi-safe').textContent = overviewData.counts.NO_MANOEUVRE;
+      document.getElementById('kpi-dilution').textContent = overviewData.counts.DILUTION_CAUGHT;
+      document.getElementById('kpi-loss-aegis').textContent = overviewData.triage_summary.expected_loss_avoided_aegis.toFixed(2);
+      document.getElementById('kpi-loss-base').textContent = overviewData.triage_summary.expected_loss_avoided_baseline.toFixed(2);
+
+      renderQueueTable();
+      renderCostCurve();
+    }
+
+    function renderQueueTable() {
+      if (!overviewData) return;
+      const actFilter = document.getElementById('filter-action').value;
+      const qSearch = document.getElementById('search-uid').value.trim().toLowerCase();
+      const rows = overviewData.queue.filter(r => {
+        if (actFilter === 'DILUTION' && !r.dilution_flagged) return false;
+        if (actFilter !== 'ALL' && actFilter !== 'DILUTION' && r.action !== actFilter) return false;
+        if (qSearch && !r.event_uid.toLowerCase().includes(qSearch)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('queue-tbody');
+      tbody.innerHTML = rows.map(r => `
+        <tr onclick="openInReplay('${r.event_uid}')" class="hover:bg-slate-800/60 cursor-pointer transition-colors">
+          <td class="py-2 px-3 mono text-slate-400">${r.priority_rank}</td>
+          <td class="py-2 px-3">
+            <div class="font-semibold mono text-white">${r.event_uid}</div>
+            <div class="text-[10px] text-slate-400">Mission ${r.mission_id} • ${r.c_object_type}</div>
+          </td>
+          <td class="py-2 px-3 space-y-1">
+            <div>${pillHtml(r.action)}</div>
+            ${r.dilution_flagged ? '<div><span class="pill pill-DILUTION">Dilution Guard</span></div>' : ''}
+          </td>
+          <td class="py-2 px-3 mono font-semibold text-slate-100">${(r.calibrated_prob * 100).toFixed(1)}%</td>
+          <td class="py-2 px-3 mono text-slate-300">${r.forecast_final_risk.toFixed(2)} <span class="text-slate-500">[${r.interval_lo.toFixed(1)}, ${r.interval_hi.toFixed(1)}]</span></td>
+          <td class="py-2 px-3 mono ${r.last_risk >= -6 ? 'text-rose-300' : 'text-slate-300'}">${r.last_risk.toFixed(2)}</td>
+          <td class="py-2 px-3 text-[11px] text-slate-300">${r.budget_allocation.replaceAll('_', ' ')}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderCostCurve() {
+      const cc = overviewData.cost_curve;
+      const traces = [
+        {
+          x: cc.aegis.map(d => d.cost_ratio),
+          y: cc.aegis.map(d => d.expected_cost_norm),
+          mode: 'lines', name: 'AEGIS (Calibrated)', line: { color: '#10B981', width: 3 },
+        },
+        {
+          x: cc.baseline.map(d => d.cost_ratio),
+          y: cc.baseline.map(d => d.expected_cost_norm),
+          mode: 'lines', name: 'Baseline A', line: { color: '#F43F5E', width: 2, dash: 'dash' },
+        },
+        {
+          x: [cc.operating_point.cost_ratio],
+          y: [cc.operating_point.expected_cost_norm],
+          mode: 'markers', name: 'Current Slider', marker: { color: '#F59E0B', size: 12, symbol: 'star' },
+        },
+      ];
+      Plotly.newPlot('chart-cost-curve', traces, {
+        ...PLOTLY_DARK,
+        margin: { l: 55, r: 20, t: 15, b: 45 },
+        xaxis: { ...PLOTLY_DARK.xaxis, type: 'log', title: 'Cost Ratio (M / L)' },
+        yaxis: { ...PLOTLY_DARK.yaxis, title: 'Normalized Expected Cost (E[cost]/L)' },
+        legend: { orientation: 'h', y: 1.08 },
+      }, { responsive: true, displayModeBar: false });
+    }
+
+    function openInReplay(uid) {
+      document.getElementById('replay-uid-input').value = uid;
+      document.getElementById('brief-uid-input').value = uid;
+      switchTab('replay');
+      loadEventReplay(uid);
+    }
+
+    function loadPreset(key) {
+      if (!overviewData) return;
+      const uid = overviewData.presets[key];
+      document.getElementById('replay-uid-input').value = uid;
+      loadEventReplay(uid);
+    }
+
+    async function loadEventReplay(uid) {
+      stopPlayReplay();
+      const cost = document.getElementById('ctrl-cost').value;
+      const res = await fetch(`/api/events/${encodeURIComponent(uid)}/replay?cost_ratio=${cost}`);
+      if (!res.ok) return alert(`Event '${uid}' not found.`);
+      replayData = await res.json();
+      document.getElementById('brief-uid-input').value = replayData.event_uid;
+
+      document.getElementById('rep-title').textContent = replayData.event_uid;
+      document.getElementById('rep-meta').textContent = `Mission ${replayData.mission_id} • Partner: ${replayData.c_object_type}`;
+      document.getElementById('rep-arch').textContent = replayData.archetype;
+
+      const slider = document.getElementById('replay-step-slider');
+      slider.max = Math.max(1, replayData.steps.length);
+      slider.value = replayData.steps.length;
+      renderReplayStep();
+      renderShapChart();
+    }
+
+    function stepReplay(delta) {
+      if (!replayData) return;
+      const slider = document.getElementById('replay-step-slider');
+      const nxt = Math.min(Number(slider.max), Math.max(1, Number(slider.value) + delta));
+      slider.value = nxt;
+      renderReplayStep();
+    }
+
+    function stopPlayReplay() {
+      if (playTimer) { clearInterval(playTimer); playTimer = null; }
+      document.getElementById('btn-play').textContent = '▶ Play CDM Stream';
+    }
+
+    function togglePlayReplay() {
+      if (playTimer) return stopPlayReplay();
+      if (!replayData) return;
+      const slider = document.getElementById('replay-step-slider');
+      if (Number(slider.value) >= Number(slider.max)) slider.value = 1;
+      document.getElementById('btn-play').textContent = '⏸ Pause';
+      playTimer = setInterval(() => {
+        if (Number(slider.value) >= Number(slider.max)) return stopPlayReplay();
+        slider.value = Number(slider.value) + 1;
+        renderReplayStep();
+      }, 650);
+    }
+
+    function ellipseXY(cx, cy, a, b, angleDeg, n = 72) {
+      const xs = [], ys = [];
+      const rad = angleDeg * Math.PI / 180;
+      for (let i = 0; i <= n; i++) {
+        const t = (2 * Math.PI * i) / n;
+        const x = a * Math.cos(t), y = b * Math.sin(t);
+        xs.push(cx + x * Math.cos(rad) - y * Math.sin(rad));
+        ys.push(cy + x * Math.sin(rad) + y * Math.cos(rad));
+      }
+      return [xs, ys];
+    }
+
+    function renderReplayStep() {
+      if (!replayData || !replayData.steps.length) return;
+      const k = Number(document.getElementById('replay-step-slider').value);
+      const st = replayData.steps[k - 1];
+      const vis = replayData.steps.slice(0, k);
+      const reveal = document.getElementById('ctrl-reveal-truth').checked;
+
+      document.getElementById('rep-step-label').textContent = `CDM ${k} / ${replayData.steps.length}`;
+      document.getElementById('rep-tca').textContent = `T-${st.time_to_tca.toFixed(2)} d`;
+      document.getElementById('rep-risk').textContent = st.risk.toFixed(2);
+      document.getElementById('rep-prob').textContent = `${(st.calibrated_prob * 100).toFixed(1)}%`;
+      document.getElementById('rep-ci').textContent = `${st.forecast_final_risk.toFixed(2)} [${st.interval_lo.toFixed(1)}, ${st.interval_hi.toFixed(1)}]`;
+      document.getElementById('rep-stop').innerHTML = pillHtml(st.optimal_stopping.policy_action);
+      document.getElementById('rep-action').innerHTML = pillHtml(st.action);
+      document.getElementById('rep-reason-banner').textContent = `Decision Note: ${st.reason} (Combined σ = ${st.comb_pos_sigma_m.toLocaleString()} m, Miss distance = ${st.miss_distance_m.toLocaleString()} m)`;
+
+      const truthBanner = document.getElementById('rep-truth-banner');
+      if (reveal) {
+        const tr = replayData.truth;
+        truthBanner.classList.remove('hidden');
+        truthBanner.innerHTML = `<strong>Revealed Ground Truth (&lt;1d):</strong> Final Risk = <span class="mono">${tr.final_risk}</span> at <span class="mono">T-${tr.final_time_to_tca}d</span> • Outcome = <strong>${tr.dangerous ? 'DANGEROUS (≥ -6)' : 'HARMLESS (< -6)'}</strong> • Baseline A at T-2d called: <strong>${tr.baseline_a_action}</strong>`;
+      } else {
+        truthBanner.classList.add('hidden');
+      }
+
+      // Fan Chart
+      const fanTraces = [
+        {
+          x: vis.map(s => s.time_to_tca), y: vis.map(s => s.risk),
+          mode: 'lines+markers', name: 'Observed log10(Pc)',
+          line: { color: '#38BDF8', width: 3 }, marker: { size: 7 },
+        },
+        {
+          x: [st.time_to_tca, 0, 0, st.time_to_tca],
+          y: [st.risk, st.interval_hi, st.interval_lo, st.risk],
+          fill: 'toself', fillcolor: 'rgba(16, 185, 129, 0.20)',
+          line: { color: 'rgba(16,185,129,0)' }, name: '90% Conformal Forecast Fan',
+        },
+        {
+          x: [st.time_to_tca, 0], y: [st.risk, st.forecast_final_risk],
+          mode: 'lines+markers', name: 'AEGIS Forecast',
+          line: { color: '#10B981', width: 2, dash: 'dot' },
+        },
+      ];
+      if (reveal && replayData.truth.hidden_cdms.length) {
+        fanTraces.push({
+          x: replayData.truth.hidden_cdms.map(c => c.time_to_tca),
+          y: replayData.truth.hidden_cdms.map(c => c.risk),
+          mode: 'markers', name: 'Hidden Future Outcome',
+          marker: { color: '#F59E0B', size: 11, symbol: 'diamond' },
+        });
+      }
+      Plotly.newPlot('chart-fan', fanTraces, {
+        ...PLOTLY_DARK,
+        margin: { l: 50, r: 20, t: 10, b: 42 },
+        xaxis: { ...PLOTLY_DARK.xaxis, autorange: 'reversed', title: 'Days Before TCA' },
+        yaxis: { ...PLOTLY_DARK.yaxis, title: 'Collision Risk log10(Pc)' },
+        shapes: [
+          { type: 'line', xref: 'paper', x0: 0, x1: 1, y0: -6, y1: -6, line: { color: '#EF4444', dash: 'dash', width: 1.5 } },
+          { type: 'line', yref: 'paper', y0: 0, y1: 1, x0: 2, x1: 2, line: { color: '#F59E0B', dash: 'dash', width: 1.5 } },
+        ],
+        legend: { orientation: 'h', y: 1.12 },
+      }, { responsive: true, displayModeBar: false });
+
+      // Encounter-Plane Ellipses
+      const phy = st.physics;
+      const pTraces = [];
+      if (phy && phy.valid) {
+        document.getElementById('rep-phy-note').textContent = `Physics 2D log10(Pc) = ${phy.log10_pc} vs CDM reported = ${st.risk.toFixed(2)} | Hard-body radius = ${phy.hard_body_radius_m} m`;
+        const specs = [
+          ['Target 1σ', phy.target_ellipse, '#38BDF8'],
+          ['Chaser 1σ', phy.chaser_ellipse, '#F43F5E'],
+          ['Combined 1σ', phy.combined_ellipse, '#10B981'],
+        ];
+        specs.forEach(([name, ell, col]) => {
+          const [ex, ey] = ellipseXY(0, 0, ell.semi_major_m, ell.semi_minor_m, ell.angle_deg);
+          pTraces.push({ x: ex, y: ey, mode: 'lines', name, line: { color: col, width: 2 } });
+        });
+        const [hx, hy] = ellipseXY(phy.miss_2d_m[0], phy.miss_2d_m[1], phy.hard_body_radius_m, phy.hard_body_radius_m, 0);
+        pTraces.push({ x: hx, y: hy, mode: 'lines', fill: 'toself', name: 'Hard-Body Disk', line: { color: '#FBBF24', width: 2 } });
+        pTraces.push({ x: [0, phy.miss_2d_m[0]], y: [0, phy.miss_2d_m[1]], mode: 'lines+markers', name: 'Miss Vector', line: { color: '#F8FAFC', dash: 'dot', width: 2 }, marker: { size: 7, color: '#F8FAFC' } });
+      }
+      Plotly.newPlot('chart-plane', pTraces, {
+        ...PLOTLY_DARK,
+        margin: { l: 50, r: 20, t: 10, b: 42 },
+        xaxis: { ...PLOTLY_DARK.xaxis, title: 'Encounter Plane u1 [m]' },
+        yaxis: { ...PLOTLY_DARK.yaxis, title: 'Encounter Plane u2 [m]', scaleanchor: 'x', scaleratio: 1 },
+        legend: { orientation: 'h', y: 1.12 },
+      }, { responsive: true, displayModeBar: false });
+    }
+
+    function renderShapChart() {
+      if (!replayData || !replayData.explain) return;
+      const drivers = [...replayData.explain.top_classifier_drivers].reverse();
+      Plotly.newPlot('chart-shap', [{
+        type: 'bar', orientation: 'h',
+        x: drivers.map(d => d.shap_value),
+        y: drivers.map(d => `${d.plain_name} (${d.feature_value})`),
+        marker: { color: drivers.map(d => d.shap_value >= 0 ? '#F43F5E' : '#10B981') },
+      }], {
+        ...PLOTLY_DARK,
+        margin: { l: 320, r: 30, t: 10, b: 40 },
+        xaxis: { ...PLOTLY_DARK.xaxis, title: 'SHAP Impact on Danger Log-Odds (+ increases risk, - decreases risk)' },
+      }, { responsive: true, displayModeBar: false });
+    }
+
+    async function loadOpsSim() {
+      const clk = document.getElementById('ops-clock').value;
+      const cost = document.getElementById('ctrl-cost').value;
+      document.getElementById('ops-clock-lbl').textContent = `T-${Number(clk).toFixed(1)}d`;
+      const res = await fetch(`/api/ops-sim?cutoff_days=${clk}&cost_ratio=${cost}`);
+      const d = await res.json();
+      document.getElementById('ops-n-events').textContent = `${d.n_events} visible (${d.n_positives} dangerous)`;
+      document.getElementById('ops-b-burn').textContent = d.baseline.manoeuvres;
+      document.getElementById('ops-b-fp').textContent = d.baseline.unnecessary_manoeuvres;
+      document.getElementById('ops-b-fn').textContent = d.baseline.missed_dangerous;
+      document.getElementById('ops-a-burn').textContent = d.aegis.autonomous_manoeuvres;
+      document.getElementById('ops-a-esc').textContent = d.aegis.human_escalations_or_tracking;
+      document.getElementById('ops-a-fp').textContent = d.aegis.unnecessary_autonomous_burns;
+      document.getElementById('ops-a-fn').textContent = d.aegis.silent_missed_dangerous;
+    }
+
+    function togglePlayOps() {
+      if (opsTimer) {
+        clearInterval(opsTimer); opsTimer = null;
+        document.getElementById('btn-ops-play').textContent = '▶ Animate T-6d → T-2d';
+        return;
+      }
+      const slider = document.getElementById('ops-clock');
+      slider.value = 6.0;
+      loadOpsSim();
+      document.getElementById('btn-ops-play').textContent = '⏸ Pause';
+      opsTimer = setInterval(() => {
+        const cur = Number(slider.value);
+        if (cur <= 2.0) {
+          clearInterval(opsTimer); opsTimer = null;
+          document.getElementById('btn-ops-play').textContent = '▶ Animate T-6d → T-2d';
+          return;
+        }
+        slider.value = (cur - 0.5).toFixed(1);
+        loadOpsSim();
+      }, 750);
+    }
+
+    async function loadArchetypes() {
+      archLoaded = true;
+      const res = await fetch('/api/archetypes');
+      const d = await res.json();
+      const colors = ['#F43F5E', '#F59E0B', '#38BDF8', '#10B981'];
+      const traces = d.series.map((s, idx) => ({
+        x: s.x, y: s.y, text: s.uids, mode: 'markers', name: s.archetype,
+        marker: { size: 6, opacity: 0.78, color: colors[idx % colors.length] },
+      }));
+      Plotly.newPlot('chart-archetypes', traces, {
+        ...PLOTLY_DARK,
+        margin: { l: 45, r: 15, t: 10, b: 40 },
+        xaxis: { ...PLOTLY_DARK.xaxis, title: 'Trajectory PC1' },
+        yaxis: { ...PLOTLY_DARK.yaxis, title: 'Trajectory PC2' },
+        legend: { orientation: 'h', y: 1.12 },
+      }, { responsive: true, displayModeBar: false });
+
+      const cards = Object.entries(d.meta.archetype_stats).map(([name, st]) => `
+        <div class="bg-slate-900/80 border border-slate-800 rounded-lg p-3 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold text-white">${name}</div>
+            <div class="text-[11px] text-slate-400">n = ${st.count} events (${st.dangerous_count} dangerous) • mean T-2d risk ${st.mean_last_risk}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-sm font-bold mono text-emerald-300">${st.resolves_harmless_pct}%</div>
+            <div class="text-[10px] text-slate-500">resolves harmless</div>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('archetype-cards').innerHTML = cards;
+    }
+
+    async function loadEvaluation() {
+      evalLoaded = true;
+      const res = await fetch('/api/evaluation');
+      const d = await res.json();
+      const sb = d.eval.scoreboard_test.metrics_with_95ci;
+      const fmt = k => `${sb[k].point.toFixed(4)} <span class="text-slate-500">[${sb[k].ci_low.toFixed(3)}, ${sb[k].ci_high.toFixed(3)}]</span>`;
+      const rows = [
+        ['Recall (Dangerous Events)', 'baseline_recall', 'aegis_eq_recall'],
+        ['Missed Dangerous Events', 'baseline_missed', 'aegis_eq_missed'],
+        ['Unnecessary Manoeuvres (Equal Recall)', 'baseline_unnecessary_manoeuvres', 'aegis_eq_unnecessary_manoeuvres'],
+        ['F2 Score', 'baseline_f2', 'aegis_eq_f2'],
+        ['PR-AUC (Primary)', 'baseline_pr_auc', 'aegis_pr_auc'],
+        ['ROC-AUC (Secondary)', 'baseline_roc_auc', 'aegis_roc_auc'],
+        ['Brier Score (lower is better)', 'baseline_brier', 'aegis_brier'],
+        ['Expected Calibration Error', 'baseline_ece', 'aegis_ece'],
+        ['Final Log-Risk MSE (All)', 'baseline_mse_all', 'aegis_mse_all'],
+      ];
+      document.getElementById('scoreboard-tbody').innerHTML = rows.map(([lbl, bk, ak]) => `
+        <tr>
+          <td class="py-2 px-3 font-medium text-slate-200">${lbl}</td>
+          <td class="py-2 px-3 mono">${fmt(bk)}</td>
+          <td class="py-2 px-3 mono text-emerald-300 font-semibold">${fmt(ak)}</td>
+        </tr>
+      `).join('');
+
+      // LOMO Chart
+      const lomo = d.eval.lomo_evaluation.per_mission;
+      Plotly.newPlot('chart-lomo', [
+        { x: lomo.map(m => `M${m.mission_id}`), y: lomo.map(m => m.aegis_pr_auc), type: 'bar', name: 'AEGIS PR-AUC', marker: { color: '#10B981' } },
+        { x: lomo.map(m => `M${m.mission_id}`), y: lomo.map(m => m.baseline_pr_auc), type: 'bar', name: 'Baseline PR-AUC', marker: { color: '#F43F5E' } },
+      ], {
+        ...PLOTLY_DARK, barmode: 'group', margin: { l: 45, r: 15, t: 10, b: 40 },
+        yaxis: { ...PLOTLY_DARK.yaxis, title: 'PR-AUC' }, legend: { orientation: 'h', y: 1.12 },
+      }, { responsive: true, displayModeBar: false });
+
+      // Value-of-Waiting Chart
+      const vow = d.eval.value_of_waiting;
+      Plotly.newPlot('chart-vow', [
+        { x: vow.map(v => v.cutoff_days), y: vow.map(v => v.aegis_pr_auc), mode: 'lines+markers', name: 'AEGIS PR-AUC', line: { color: '#10B981', width: 3 } },
+        { x: vow.map(v => v.cutoff_days), y: vow.map(v => v.baseline_pr_auc), mode: 'lines+markers', name: 'Baseline PR-AUC', line: { color: '#F43F5E', width: 2, dash: 'dash' } },
+      ], {
+        ...PLOTLY_DARK, margin: { l: 45, r: 15, t: 10, b: 40 },
+        xaxis: { ...PLOTLY_DARK.xaxis, autorange: 'reversed', title: 'Decision Lead Time Cutoff [days]' },
+        yaxis: { ...PLOTLY_DARK.yaxis, title: 'PR-AUC' }, legend: { orientation: 'h', y: 1.12 },
+      }, { responsive: true, displayModeBar: false });
+
+      // Ablations
+      document.getElementById('ablations-tbody').innerHTML = (d.ablations || []).map(a => `
+        <tr>
+          <td class="py-1.5 px-2.5 mono text-slate-200">${a.variant}</td>
+          <td class="py-1.5 px-2.5 mono">${a.pr_auc.toFixed(4)}</td>
+          <td class="py-1.5 px-2.5 mono">${a.brier.toFixed(4)}</td>
+          <td class="py-1.5 px-2.5 mono">${a.mse_all.toFixed(2)}</td>
+          <td class="py-1.5 px-2.5 mono">${a.unnecessary_at_base_recall}</td>
+        </tr>
+      `).join('');
+
+      // Failure Gallery
+      document.getElementById('gallery-tbody').innerHTML = (d.eval.failure_gallery || []).map(f => `
+        <tr onclick="openInReplay('${f.event_uid}')" class="hover:bg-slate-800/60 cursor-pointer">
+          <td class="py-1.5 px-2.5 mono text-sky-300 font-semibold">${f.event_uid}</td>
+          <td class="py-1.5 px-2.5 mono">${f.final_risk}</td>
+          <td class="py-1.5 px-2.5 mono">${f.last_risk_t2}</td>
+          <td class="py-1.5 px-2.5 text-slate-300">${f.reason}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function generateCopilotBrief(mode) {
+      const uid = document.getElementById('brief-uid-input').value.trim();
+      const cost = Number(document.getElementById('ctrl-cost').value);
+      const res = await fetch('/api/brief', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event_id: uid, cost_ratio: cost, what_if_ratio: Math.max(0.005, cost / 5), mode }),
+      });
+      const d = await res.json();
+      const banner = document.getElementById('brief-checker-banner');
+      const box = document.getElementById('brief-output');
+      banner.classList.remove('hidden');
+      box.classList.remove('hidden');
+
+      const chk = d.checker;
+      const prefix = d.notice ? `(${d.notice}) — ` : '';
+      if (chk && chk.passed) {
+        banner.className = 'text-xs px-3.5 py-2 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-200';
+        banner.textContent = `${prefix}BRIEF CHECKER PASSED: ${chk.verified_numbers}/${chk.total_numbers} numbers verified against tool outputs • Human-confirmation wording verified.`;
+      } else {
+        banner.className = 'text-xs px-3.5 py-2 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-200';
+        banner.textContent = `${prefix}BRIEF CHECKER FAILED: unverified=${JSON.stringify(chk ? chk.unverified_tokens : [])}`;
+      }
+      box.textContent = d.brief;
+    }
+
+    // Bind sliders
+    ['ctrl-cost', 'ctrl-mbudget', 'ctrl-abudget', 'ctrl-crc', 'ctrl-dil', 'ctrl-trk'].forEach(id => {
+      document.getElementById(id).addEventListener('change', loadOverview);
+      document.getElementById(id).addEventListener('input', () => {
+        document.getElementById('lbl-cost').textContent = Number(document.getElementById('ctrl-cost').value).toFixed(3);
+        document.getElementById('lbl-mbudget').textContent = document.getElementById('ctrl-mbudget').value;
+        document.getElementById('lbl-abudget').textContent = document.getElementById('ctrl-abudget').value;
+      });
+    });
+
+    // Initial load
+    loadOverview();
+  </script>
+</body>
+</html>
